@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>低価格車両一覧</title>
+<meta name="description" content="低価格車両の在庫一覧。車種・年式・車検・走行距離・色を写真付きで掲載しています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#141413);--card:light-dark(#fff,#1f1f1d);--ink:light-dark(#141413,#f1f0ea);--mute:light-dark(#66645e,#a8a59c);--line:light-dark(#dcd9d1,#34332f);--y:#ffd400;--red:light-dark(#c4221b,#ff6a5f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+header{background:#141413;color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:900;line-height:1.1;display:flex;align-items:center;gap:12px}
+header h1 b{background:var(--y);color:#141413;padding:2px 10px;border-radius:4px}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:#2b2a27;border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#cfcdc6;padding:8px 16px;border-radius:999px;min-height:40px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--y);color:#141413}
+.seg button.int[aria-pressed=true]{background:#fff}
+.hbtn{border:1px solid #55534d;background:none;color:#cfcdc6;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
+.bar{padding:16px max(4vw,16px) 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1400px;margin:auto}
+.bar input,.bar select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;font-size:16px}
+.bar input{flex:1 1 220px}
+.count{color:var(--mute);font-size:14px;margin-inline-start:auto}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+.btn.pri{background:#141413;color:#fff;border-color:#141413}
+@media(prefers-color-scheme:dark){.btn.pri{background:var(--y);color:#141413;border-color:var(--y)}}
+.btn.danger{color:var(--red)}
+.note{max-width:1400px;margin:8px auto 0;padding:0 max(4vw,16px);font-size:14px;color:var(--mute)}
+main{padding:12px max(4vw,16px) 48px;max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.car{background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:light-dark(#e4e2dc,#2a2926)}
+.ph .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}
+.ph .strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.ph .n{position:absolute;right:8px;bottom:8px;background:#141413cc;color:#fff;font-size:13px;padding:2px 8px;border-radius:999px}
+.ph .nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;border-radius:50%;border:0;background:#fffd;color:#141413;font-size:20px;font-weight:900}
+.ph .prev{left:6px}.ph .next{right:6px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h2{margin:0;font-size:21px;line-height:1.2;font-weight:900}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0003;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--red);font-weight:700;font-size:13px;margin-left:6px}
+.soon{color:#b86e00;font-weight:700;font-size:13px;margin-left:6px}
+.cost{border-top:2px dashed var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;color:var(--red);font-weight:700}
+.cost b{font-size:20px;white-space:nowrap}
+.vinv{white-space:normal;overflow-wrap:anywhere;letter-spacing:.02em}
+.memo{font-size:14px;color:var(--mute);margin:0;white-space:pre-wrap}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts .btn{flex:1}
+.empty{grid-column:1/-1;text-align:center;padding:64px 16px;color:var(--mute)}
+.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
+dialog{border:0;border-radius:12px;padding:0;width:min(640px,96vw);background:var(--card);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#0009}
+form{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+form h3{grid-column:1/-1;margin:0;font-size:22px;font-weight:900}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:700}
+label input,label textarea,label select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;font-weight:500}
+.full{grid-column:1/-1}
+.costf{border:2px dashed var(--red);border-radius:10px;padding:10px 12px;color:var(--red)}
+.costf input{border-color:var(--red)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs figure{margin:0;position:relative;width:96px;height:72px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#141413d9;color:#fff;font-weight:900}
+.thumbs .first{position:absolute;left:0;bottom:0;background:var(--y);color:#141413;font-size:11px;padding:0 6px;font-weight:700}
+.up{border:2px dashed var(--line);border-radius:8px;min-height:72px;width:96px;display:grid;place-items:center;font-size:13px;text-align:center;color:var(--mute);cursor:pointer}
+.up input{display:none}
+.fact{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.msg{grid-column:1/-1;font-size:14px;color:var(--red);min-height:1em;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#141413;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{text-align:center;padding:0 16px 32px}
+footer button{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;min-height:44px}
+@media(max-width:600px){form{grid-template-columns:minmax(0,1fr)}header{padding-block:12px}.count{width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>低価格</b>車両一覧</h1>
+  <div class="hr">
+    <div class="seg" id="seg" hidden role="group" aria-label="表示の切り替え">
+      <button class="int" data-m="internal" aria-pressed="true">社内用</button>
+      <button data-m="customer" aria-pressed="false">お客様向け</button>
+    </div>
+    <button class="hbtn" id="logout" hidden>ログアウト</button>
+  </div>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="車種・色・メモで検索" aria-label="検索">
+  <select id="sort" aria-label="並び替え">
+    <option value="new">新着順</option>
+    <option value="yearD">年式の新しい順</option>
+    <option value="kmA">距離の少ない順</option>
+    <option value="shakenD">車検の残りが長い順</option>
+  </select>
+  <button class="btn pri" id="add" hidden>＋ 車両を追加</button>
+  <span class="count" id="count"></span>
+</div>
+<p class="note" id="note">読み込み中…</p>
+<main id="list"></main>
+<footer><button id="staff">スタッフログイン</button></footer>
+
+<dialog id="ldlg">
+  <form id="lf" style="grid-template-columns:minmax(0,1fr)">
+    <h3>スタッフログイン</h3>
+    <label>メールアドレス<input name="email" type="email" autocomplete="username" required></label>
+    <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="msg" id="lmsg"></p>
+    <div class="fact">
+      <button type="button" class="btn" id="lcancel">キャンセル</button>
+      <button type="submit" class="btn pri" id="lgo">ログイン</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg">
+  <form id="f">
+    <h3 id="ft">車両を追加</h3>
+    <label class="full">車種<input id="f-model" name="model" required placeholder="例：トヨタ アクア S"></label>
+    <label>年式（西暦）<input id="f-year" name="year" type="number" inputmode="numeric" min="1960" max="2100" placeholder="2015"></label>
+    <label>色<input id="f-color" name="color" list="colors" placeholder="パールホワイト"></label>
+    <label>車検満了（年月）<input id="f-shaken" name="shaken" type="month"></label>
+    <label>走行距離（km）<input id="f-km" name="km" type="number" inputmode="numeric" min="0" step="1" placeholder="68000"></label>
+    <label class="costf">仕入れ金額（万円）※社内のみ<input id="f-cost" name="cost" type="number" inputmode="decimal" min="0" step="0.1" placeholder="25"></label>
+    <label class="costf">車体番号 ※社内のみ<input id="f-vin" name="vin" autocomplete="off" spellcheck="false" placeholder="NHP10-1234567"></label>
+    <label class="full">メモ・装備（お客様にも表示）<textarea id="f-memo" name="memo" rows="2" placeholder="ナビ・ETC付き、禁煙車"></textarea></label>
+    <div class="full"><label style="margin-bottom:6px">写真（最初の1枚が一覧の表紙）</label><div class="thumbs" id="thumbs"></div></div>
+    <p class="msg" id="fmsg"></p>
+    <div class="fact">
+      <button type="button" class="btn danger" id="del" hidden>この車両を削除</button>
+      <button type="button" class="btn" id="cancel">キャンセル</button>
+      <button type="submit" class="btn pri" id="save">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <form method="dialog" style="grid-template-columns:1fr">
+    <h3>削除しますか？</h3>
+    <p style="margin:0" id="ctext"></p>
+    <div class="fact"><button class="btn" value="no">やめる</button><button class="btn pri" value="yes" style="background:#c4221b;border-color:#c4221b;color:#fff">削除する</button></div>
+  </form>
+</dialog>
+<datalist id="colors"><option>ホワイト</option><option>パールホワイト</option><option>ブラック</option><option>シルバー</option><option>グレー</option><option>レッド</option><option>ブルー</option><option>ネイビー</option><option>イエロー</option><option>グリーン</option><option>ブラウン</option><option>ベージュ</option><option>オレンジ</option><option>ピンク</option></datalist>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS={ホワイト:'#fff',パール:'#f4f1e8',ブラック:'#111',シルバー:'#c0c3c7',グレー:'#7d8086',ガンメタ:'#4a4d52',レッド:'#c8201e',赤:'#c8201e',ブルー:'#2556c4',青:'#2556c4',ネイビー:'#1d2a55',イエロー:'#f2c400',黄:'#f2c400',グリーン:'#2f7d3b',緑:'#2f7d3b',ブラウン:'#6b4a2f',ベージュ:'#d8c6a3',オレンジ:'#ee7a1a',ピンク:'#ef8fb0',ゴールド:'#c9a54a',白:'#fff',黒:'#111',紫:'#6a3a9c',パープル:'#6a3a9c'};
+const sw=c=>{for(const k in COLORS)if(String(c).includes(k))return COLORS[k];return null};
+const BUCKET='car-photos';
+const sb=window.supabase.createClient(window.SB_URL,window.SB_ANON);
+let canEdit=false,cars=[],costs={},mode='internal',loaded=false,draft=null,editId=null,err='';
+try{mode=localStorage.getItem('carMode')||'internal'}catch(e){}
+const internal=()=>canEdit&&mode==='internal';
+const isLocal=p=>String(p).startsWith('./');
+const src=p=>isLocal(p)?p:sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+const man=v=>{const n=Number(v);return Number.isFinite(n)?(Math.round(n*10)/10).toLocaleString('ja-JP'):''};
+const km=v=>v===''||v==null?'—':Number(v).toLocaleString('ja-JP')+' km';
+function shakenInfo(s){
+  if(!s)return {t:'—',b:''};
+  const [y,m]=s.split('-').map(Number);const now=new Date();
+  const left=(y-now.getFullYear())*12+(m-(now.getMonth()+1));
+  const t=`${y}年${m}月`;
+  if(left<0)return {t,b:'<span class="warn">車検切れ</span>'};
+  if(left===0)return {t,b:'<span class="soon">今月満了</span>'};
+  if(left<3)return {t,b:`<span class="soon">残り${left}ヶ月</span>`};
+  return {t,b:''};
+}
+function render(){
+  $('#seg').hidden=!canEdit;$('#logout').hidden=!canEdit;$('#staff').parentElement.hidden=canEdit;
+  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.m===mode));
+  $('#add').hidden=!internal();
+  const note=$('#note');
+  $('#q').placeholder=internal()?'車種・色・メモ・車体番号で検索':'車種・色・メモで検索';
+  if(err)note.textContent=err;
+  else if(!loaded)note.textContent='読み込み中…';
+  else if(internal())note.textContent='社内用表示中：車体番号と赤い点線の下の仕入れ金額は社内用だけに表示されます。お客様に画面を見せるときは「お客様向け」に切り替えてください。';
+  else note.textContent='';
+  const q=$('#q').value.trim().toLowerCase();
+  let rows=cars.filter(c=>!q||[c.model,c.color,c.memo,c.year,internal()?costs[c.id]?.vin:''].join(' ').toLowerCase().includes(q));
+  const s=$('#sort').value,num=(v,d)=>v===''||v==null||isNaN(v)?d:Number(v);
+  const by={new:(a,b)=>String(b.created_at).localeCompare(String(a.created_at)),yearD:(a,b)=>num(b.year,0)-num(a.year,0),kmA:(a,b)=>num(a.km,1e12)-num(b.km,1e12),shakenD:(a,b)=>String(b.shaken||'').localeCompare(String(a.shaken||''))}[s];
+  rows.sort(by);
+  $('#count').textContent=loaded?`${rows.length}台${q?`（全${cars.length}台中）`:''}`:'';
+  if(loaded&&!rows.length){$('#list').innerHTML=`<div class="empty"><b>${cars.length?'該当する車両がありません':'まだ車両が登録されていません'}</b>${cars.length?'検索語を変えてみてください。':internal()?'右上の「＋ 車両を追加」から登録できます。':''}</div>`;return}
+  $('#list').innerHTML=rows.map(c=>{
+    const ph=c.photos||[];
+    const sh=shakenInfo(c.shaken),col=sw(c.color);
+    const sec=costs[c.id]||{},cost=sec.cost;
+    return `<article class="car">
+      <div class="ph">${ph.length?`<div class="strip">${ph.map((p,i)=>`<img src="${esc(src(p))}" alt="${esc(c.model)} 写真${i+1}" loading="lazy">`).join('')}</div>${ph.length>1?`<button class="nav prev" data-nav="-1" aria-label="前の写真">‹</button><button class="nav next" data-nav="1" aria-label="次の写真">›</button><span class="n">${ph.length}枚</span>`:''}`:'<div class="none">写真なし</div>'}
+      </div>
+      <div class="body">
+        <h2>${esc(c.model)}</h2>
+        <dl>
+          <dt>年式</dt><dd>${c.year?esc(c.year)+'年':'—'}</dd>
+          <dt>車検</dt><dd>${esc(sh.t)}${sh.b}</dd>
+          <dt>走行距離</dt><dd>${esc(km(c.km))}</dd>
+          <dt>色</dt><dd>${col?`<span class="sw" style="background:${col}"></span>`:''}${esc(c.color||'—')}</dd>
+          ${internal()?`<dt>車体番号</dt><dd class="vinv">${sec.vin?esc(sec.vin):'—'}</dd>`:''}
+        </dl>
+        ${c.memo?`<p class="memo">${esc(c.memo)}</p>`:''}
+        ${internal()?`<div class="cost"><span>仕入れ</span><b>${cost!=null?esc(man(cost))+' 万円':'未入力'}</b></div>
+        <div class="acts"><button class="btn" data-edit="${esc(c.id)}">編集</button></div>`:''}
+      </div></article>`}).join('');
+}
+// data
+async function loadCars(){
+  const {data,error}=await sb.from('cars').select('*');
+  if(error){err='データを読み込めませんでした。通信状況を確認してください。';}else{err='';cars=data;loaded=true}
+  render();
+}
+async function loadCosts(){
+  if(!canEdit){costs={};return}
+  const {data,error}=await sb.from('car_costs').select('*');
+  if(!error){costs={};for(const r of data)costs[r.car_id]=r}
+  render();
+}
+async function checkStaff(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){canEdit=false;costs={};render();return}
+  const {data}=await sb.rpc('is_staff');
+  canEdit=data===true;
+  if(!canEdit)toast('このアカウントには編集権限がありません');
+  await loadCosts();
+}
+sb.channel('cars').on('postgres_changes',{event:'*',schema:'public',table:'cars'},loadCars)
+  .on('postgres_changes',{event:'*',schema:'public',table:'car_costs'},()=>canEdit&&loadCosts()).subscribe();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadCars();if(canEdit)loadCosts()}});
+// login
+$('#staff').onclick=()=>{$('#lmsg').textContent='';$('#ldlg').showModal()};
+$('#lcancel').onclick=()=>$('#ldlg').close();
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target.elements;$('#lgo').disabled=true;$('#lmsg').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  $('#lgo').disabled=false;
+  if(error){$('#lmsg').textContent='メールアドレスかパスワードが違います。';return}
+  f.password.value='';$('#ldlg').close();await checkStaff();if(canEdit)toast('ログインしました');
+});
+$('#logout').onclick=async()=>{await sb.auth.signOut();canEdit=false;costs={};render();toast('ログアウトしました')};
+// photos
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+    cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+    return await new Promise(r=>cv.toBlob(b=>r(b),'image/jpeg',.82));}catch(e){return null}
+}
+const rmPhotos=l=>{const list=l.filter(p=>!isLocal(p));return list.length&&sb.storage.from(BUCKET).remove(list).catch(()=>{})};
+function drawThumbs(){
+  $('#thumbs').innerHTML=draft.photos.map((p,i)=>`<figure><img src="${esc(src(p))}" alt="写真${i+1}">${i===0?'<span class="first">表紙</span>':`<button type="button" data-first="${i}" title="表紙にする" style="right:auto;left:2px;background:#ffd400;color:#141413">★</button>`}<button type="button" data-rm="${i}" aria-label="写真${i+1}を外す">×</button></figure>`).join('')+
+  `<label class="up">${draft.busy?`アップ中…<br>${draft.busy}`:'＋ 写真'}<input type="file" accept="image/*" multiple id="file"></label>`;
+}
+$('#thumbs').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'),fi=e.target.closest('[data-first]');
+  if(rm){draft.photos.splice(+rm.dataset.rm,1);drawThumbs()}
+  if(fi){const [p]=draft.photos.splice(+fi.dataset.first,1);draft.photos.unshift(p);drawThumbs()}
+});
+$('#thumbs').addEventListener('change',async e=>{
+  if(e.target.id!=='file')return;
+  const files=[...e.target.files];if(!files.length)return;
+  let done=0;draft.busy=`0/${files.length}`;drawThumbs();
+  for(const f of files){
+    const blob=await shrink(f);
+    if(!blob){$('#fmsg').textContent='読み込めない写真がありました（JPEG/PNGでお試しください）。'}
+    else{
+      const path=`${crypto.randomUUID()}.jpg`;
+      const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+      if(error)$('#fmsg').textContent='アップロードに失敗した写真があります：'+error.message;
+      else{draft.photos.push(path);draft.uploaded.push(path)}
+    }
+    draft.busy=`${++done}/${files.length}`;drawThumbs();
+  }
+  draft.busy=null;drawThumbs();
+});
+// form
+function openForm(id){
+  editId=id;const c=id?cars.find(x=>x.id===id):{};
+  $('#ft').textContent=id?'車両を編集':'車両を追加';$('#del').hidden=!id;$('#fmsg').textContent='';
+  for(const k of ['model','year','color','shaken','km','memo'])$('#f-'+k).value=c[k]??'';
+  $('#f-cost').value=id&&costs[id]?.cost!=null?costs[id].cost:'';$('#f-vin').value=id&&costs[id]?.vin||'';
+  draft={photos:[...(c.photos||[])],uploaded:[],orig:[...(c.photos||[])],busy:null};drawThumbs();
+  $('#dlg').showModal();
+}
+function closeForm(saved){
+  if(draft){
+    if(!saved)rmPhotos(draft.uploaded);
+    else rmPhotos(draft.orig.filter(p=>!draft.photos.includes(p)));
+  }
+  draft=null;$('#dlg').close();
+}
+$('#add').onclick=()=>openForm(null);
+$('#cancel').onclick=()=>closeForm(false);
+$('#dlg').addEventListener('cancel',e=>{e.preventDefault();closeForm(false)});
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();if(draft.busy){$('#fmsg').textContent='写真のアップロードが終わるまでお待ちください。';return}
+  const v=k=>$('#f-'+k).value,n=x=>x===''?null:Number(x);
+  const data={model:v('model').trim(),year:n(v('year')),color:v('color').trim()||null,shaken:v('shaken')||null,km:n(v('km')),memo:v('memo').trim()||null,photos:draft.photos,updated_at:new Date().toISOString()};
+  if(!data.model){$('#fmsg').textContent='車種を入力してください。';return}
+  $('#save').disabled=true;
+  try{
+    let id=editId;
+    if(id){const {error}=await sb.from('cars').update(data).eq('id',id);if(error)throw error}
+    else{const {data:r,error}=await sb.from('cars').insert(data).select('id').single();if(error)throw error;id=r.id}
+    const vin=v('vin').trim().toUpperCase();
+    if(v('cost')!==''||vin){const {error}=await sb.from('car_costs').upsert({car_id:id,cost:n(v('cost')),vin:vin||null,updated_at:new Date().toISOString()});if(error)throw error}
+    else if(costs[id]){await sb.from('car_costs').delete().eq('car_id',id)}
+    closeForm(true);toast('保存しました');loadCars();loadCosts();
+  }catch(er){$('#fmsg').textContent='保存できませんでした：'+(er?.message||'')}
+  finally{$('#save').disabled=false}
+});
+$('#del').onclick=()=>{
+  const c=cars.find(x=>x.id===editId);if(!c)return;
+  $('#ctext').textContent=`「${c.model}」を写真ごと削除します。元に戻せません。`;
+  const d=$('#cdlg');d.returnValue='';d.showModal();
+  d.addEventListener('close',async()=>{
+    if(d.returnValue!=='yes')return;
+    const {error}=await sb.from('cars').delete().eq('id',c.id);
+    if(error){$('#fmsg').textContent='削除できませんでした：'+error.message;return}
+    rmPhotos([...new Set([...(c.photos||[]),...(draft?.uploaded||[])])]);
+    draft=null;$('#dlg').close();toast('削除しました');loadCars();
+  },{once:true});
+};
+$('#list').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed)return openForm(ed.dataset.edit);
+  const nv=e.target.closest('[data-nav]');
+  if(nv){const st=nv.parentElement.querySelector('.strip');st.scrollBy({left:st.clientWidth*Number(nv.dataset.nav),behavior:'smooth'})}
+});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('carMode',mode)}catch(_){}render()});
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){canEdit=false;costs={};render()}});
+render();loadCars();checkStaff();
+}
+</script>
+</body>
+</html>
