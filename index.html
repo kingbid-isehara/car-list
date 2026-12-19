@@ -161,7 +161,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const COLORS={ホワイト:'#fff',パール:'#f4f1e8',ブラック:'#111',シルバー:'#c0c3c7',グレー:'#7d8086',ガンメタ:'#4a4d52',レッド:'#c8201e',赤:'#c8201e',ブルー:'#2556c4',青:'#2556c4',ネイビー:'#1d2a55',イエロー:'#f2c400',黄:'#f2c400',グリーン:'#2f7d3b',緑:'#2f7d3b',ブラウン:'#6b4a2f',ベージュ:'#d8c6a3',オレンジ:'#ee7a1a',ピンク:'#ef8fb0',ゴールド:'#c9a54a',白:'#fff',黒:'#111',紫:'#6a3a9c',パープル:'#6a3a9c'};
 const sw=c=>{for(const k in COLORS)if(String(c).includes(k))return COLORS[k];return null};
 const BUCKET='car-photos';
-const sb=window.supabase.createClient(window.SB_URL,window.SB_ANON);
+const sb=window.supabase.createClient(window.SB_URL,window.SB_ANON,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:'car-list-auth'}});
 let canEdit=false,cars=[],costs={},mode='internal',loaded=false,draft=null,editId=null,err='';
 try{mode=localStorage.getItem('carMode')||'internal'}catch(e){}
 const internal=()=>canEdit&&mode==='internal';
@@ -181,14 +181,14 @@ function shakenInfo(s){
   return {t,b:''};
 }
 function render(){
-  $('#seg').hidden=!canEdit;$('#logout').hidden=!canEdit;$('#staff').parentElement.hidden=canEdit;
+  $('#seg').hidden=!internal();$('#logout').hidden=!internal();$('#staff').parentElement.hidden=canEdit;
   for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.m===mode));
   $('#add').hidden=!internal();
   const note=$('#note');
   $('#q').placeholder=internal()?'車種・色・メモ・車体番号で検索':'車種・色・メモで検索';
   if(err)note.textContent=err;
   else if(!loaded)note.textContent='読み込み中…';
-  else if(internal())note.textContent='社内用表示中：車体番号と赤い点線の下の仕入れ金額は社内用だけに表示されます。お客様に画面を見せるときは「お客様向け」に切り替えてください。';
+  else if(internal())note.textContent='社内用表示中：車体番号と赤い点線の下の仕入れ金額は社内用だけに表示されます。お客様に画面を見せるときは「お客様向け」に切り替えてください。戻すときはタイトル「低価格車両一覧」を2秒長押しします。';
   else note.textContent='';
   const q=$('#q').value.trim().toLowerCase();
   let rows=cars.filter(c=>!q||[c.model,c.color,c.memo,c.year,internal()?costs[c.id]?.vin:''].join(' ').toLowerCase().includes(q));
@@ -339,7 +339,15 @@ $('#list').addEventListener('click',e=>{
   const nv=e.target.closest('[data-nav]');
   if(nv){const st=nv.parentElement.querySelector('.strip');st.scrollBy({left:st.clientWidth*Number(nv.dataset.nav),behavior:'smooth'})}
 });
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('carMode',mode)}catch(_){}render()});
+const setMode=m=>{mode=m;try{localStorage.setItem('carMode',mode)}catch(_){}render()};
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;setMode(b.dataset.m);if(mode==='customer')toast('お客様向けにしました')});
+// 隠し操作：お客様向けのとき、タイトルを2秒長押しで社内用に戻す
+{const h=$('header h1');let t=null;
+ const start=()=>{if(!canEdit||mode!=='customer')return;clearTimeout(t);t=setTimeout(()=>{setMode('internal');toast('社内用に戻しました')},2000)};
+ const stop=()=>clearTimeout(t);
+ h.addEventListener('pointerdown',start);for(const ev of ['pointerup','pointerleave','pointercancel'])h.addEventListener(ev,stop);
+ h.addEventListener('contextmenu',e=>{if(canEdit&&mode==='customer')e.preventDefault()});
+ h.style.userSelect='none';h.style.webkitUserSelect='none';h.style.webkitTouchCallout='none';}
 $('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){canEdit=false;costs={};render()}});
 render();loadCars();checkStaff();
